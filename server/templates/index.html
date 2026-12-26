@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf }}">
+  <meta name="kullanici" content="{{ kullanici }}">
+  <title>Arslan Web</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/marka/favicon.svg') }}" type="image/svg+xml" id="favicon">
+  <link rel="icon" href="{{ url_for('static', filename='img/marka/favicon-32.png') }}" type="image/png" sizes="32x32">
+  <link rel="icon" href="{{ url_for('static', filename='img/marka/favicon-16.png') }}" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/marka/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='img/marka/site.webmanifest') }}">
+  <meta name="theme-color" content="#2b44d6">
+  <script src="{{ url_for('static', filename='tema.js') }}?v={{ surum }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}?v={{ surum }}">
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}?v={{ surum }}"></script>
+</head>
+<body>
+{% include "_sprite.html" %}
+<div class="gir-arka" aria-hidden="true">
+  <div class="gir-serit" id="gir-serit">
+    <img src="{{ url_for('static', filename='img/doga-panorama.svg') }}" alt="" draggable="false">
+    <img src="{{ url_for('static', filename='img/doga-panorama.svg') }}" alt="" draggable="false">
+  </div>
+</div>
+<div class="gir-camlik acik-uyum" aria-hidden="true"></div>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<div id="app">
+  <header class="bar">
+    <a class="brand" href="#/genel" aria-label="Arslan Web, genel bakış"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="marka-ad">Arslan <span>Web</span></span></a>
+    <nav class="tabs" id="sekmeler" aria-label="Sayfalar"></nav>
+    <div class="bar-end">
+      <button class="cmdk" id="palet-ac" type="button" aria-label="Komut paletini aç"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>Ara veya komut çalıştır</span><kbd>Ctrl K</kbd></button>
+      <span class="live" id="canli" role="status"><span class="dot"></span><span id="canli-metin">Bağlanıyor…</span></span>
+      <button class="icon-btn" id="zil" type="button" aria-label="Uyarılar" aria-haspopup="true"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><span class="rozet" id="zil-rozet" hidden>0</span></button>
+      <button class="icon-btn" id="tema-dugme" type="button" aria-label="Temayı değiştir"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <button class="avatar" id="kullanici-dugme" type="button" aria-label="Hesap menüsü" aria-haspopup="true"></button>
+    </div>
+  </header>
+  <div class="band" id="baglanti-bandi" role="alert" hidden>Sunucuya ulaşılamıyor. Bağlantı gelince otomatik yenilenecek.</div>
+  <main id="icerik" tabindex="-1"></main>
+</div>
+<div id="katman"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

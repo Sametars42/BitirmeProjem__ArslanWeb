@@ -1,0 +1,25 @@
+{
+  "name": "Arslan Web",
+  "short_name": "Arslan Web",
+  "icons": [
+    {
+      "src": "/static/img/marka/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/img/marka/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/img/marka/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "theme_color": "#2b44d6",
+  "background_color": "#f6f7fb",
+  "display": "standalone",
+  "start_url": "/"
+}

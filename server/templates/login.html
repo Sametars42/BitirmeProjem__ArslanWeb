@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giriş · Arslan Web</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/marka/favicon.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ url_for('static', filename='img/marka/favicon-32.png') }}" type="image/png" sizes="32x32">
+  <link rel="icon" href="{{ url_for('static', filename='img/marka/favicon-16.png') }}" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/marka/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='img/marka/site.webmanifest') }}">
+  <meta name="theme-color" content="#2b44d6">
+  <script src="{{ url_for('static', filename='tema.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="gir-body">
+{% include "_sprite.html" %}
+<div class="gir-arka" aria-hidden="true">
+  <div class="gir-serit" id="gir-serit">
+    <img src="{{ url_for('static', filename='img/doga-panorama.svg') }}" alt="" draggable="false">
+    <img src="{{ url_for('static', filename='img/doga-panorama.svg') }}" alt="" draggable="false">
+  </div>
+</div>
+<div class="gir-camlik" aria-hidden="true"></div>
+<main class="gir-sahne">
+  <section class="gir-kart" aria-labelledby="gir-baslik">
+    <header class="gir-ust">
+      <div class="gir-marka"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="marka-ad">Arslan <span>Web</span></span></div>
+      <span class="gir-rozet">NODE MONITOR</span>
+    </header>
+    <form class="gir-form" method="post" autocomplete="on">
+      <h1 id="gir-baslik">Yönetici Girişi</h1>
+      <p class="gir-alt">Altyapı ve hedef izleme konsoluna erişmek için oturum açın.</p>
+      {% if hata %}<div class="alert bad" role="alert">{{ hata }}</div>{% endif %}
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <div class="gir-alan gir-alan-kullanici">
+        <label for="kullanici">Kullanıcı adı</label>
+        <div class="gir-girdi"><input id="kullanici" name="kullanici" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></div>
+      </div>
+      <div class="gir-alan gir-alan-sifre">
+        <label for="sifre">Şifre</label>
+        <div class="gir-girdi"><input id="sifre" name="sifre" type="password" autocomplete="current-password" required>
+          <button class="gir-goster" id="goster" type="button" aria-label="Şifreyi göster">Göster</button></div>
+      </div>
+      <button class="gir-btn" type="submit">Giriş yap</button>
+    </form>
+    <footer class="gir-alt-bilgi">
+      <span class="gir-durum" id="gir-durum"><i class="nokta" aria-hidden="true"></i><span id="gir-durum-metin">İzleme servisi kontrol ediliyor…</span></span>
+      <span>Bulut Bilişim Operatörlüğü</span>
+    </footer>
+  </section>
+</main>
+<script src="{{ url_for('static', filename='giris.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Let's Encrypt sertifikasini otomatik alir ve yeniler.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy arslan-web:5000
+}

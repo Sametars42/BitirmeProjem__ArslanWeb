@@ -1,0 +1,55 @@
+# Iki calistirma bicimi (ayrintilar ../KURULUM.md icinde):
+#   A) Yerel / hizli demo, HTTP:  docker compose up -d --build
+#   B) Onerilen, HTTPS:           docker compose --profile https up -d --build
+#      (.env icinde DOMAIN, HTTPS_ONLY=1, TRUST_PROXY=1, APP_BIND=127.0.0.1 olmali)
+services:
+  arslan-web:
+    build: .
+    container_name: arslan_web
+    restart: always
+    ports:
+      - "${APP_BIND:-0.0.0.0}:5000:5000"
+    environment:
+      HTTPS_ONLY: ${HTTPS_ONLY:-0}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      DATA_DIR: /app/data
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY gerekli}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASS: ${ADMIN_PASS:?ADMIN_PASS gerekli}
+      HATA_ESIGI: ${HATA_ESIGI:-2}
+      KONTROL_ARALIGI: ${KONTROL_ARALIGI:-15}
+      # Hesap guvenligi (2FA / e-posta). Ayrintilar: .env.hesap.example
+      KURULUM_ANAHTARI: ${KURULUM_ANAHTARI:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-Arslan Web}
+      PANEL_URL: ${PANEL_URL:-}
+      DOMAIN: ${DOMAIN:-}
+      OTURUM_SURESI_SAAT: ${OTURUM_SURESI_SAAT:-12}
+    volumes:
+      - ./data:/app/data
+
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    container_name: arslan_web_https
+    restart: always
+    depends_on:
+      - arslan-web
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN gerekli (ornek: arslanweb.duckdns.org)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

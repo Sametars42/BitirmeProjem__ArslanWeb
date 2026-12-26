@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{ baslik or 'Güvenlik' }} · Arslan Web</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/marka/favicon.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ url_for('static', filename='img/marka/favicon-32.png') }}" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/marka/apple-touch-icon.png') }}">
+  <meta name="theme-color" content="#2b44d6">
+  <script src="{{ url_for('static', filename='tema.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="gir-body hesap-body">
+{% include "_sprite.html" %}
+<div class="gir-arka" aria-hidden="true"><div class="gir-serit" id="gir-serit">
+  <img src="{{ url_for('static', filename='img/doga-panorama.svg') }}" alt="" draggable="false">
+  <img src="{{ url_for('static', filename='img/doga-panorama.svg') }}" alt="" draggable="false"></div></div>
+<div class="gir-camlik" aria-hidden="true"></div>
+<main class="gir-sahne">
+  <section class="gir-kart" aria-labelledby="gir-baslik">
+    <header class="gir-ust">
+      <div class="gir-marka"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="marka-ad">Arslan <span>Web</span></span></div>
+      <span class="gir-rozet">GÜVENLİK</span>
+    </header>
+    <div class="gir-form">
+      <h1 id="gir-baslik">
+        {%- if adim == 'kod' %}{{ baslik }}
+        {%- elif adim == 'kurulum' %}Güvenlik E-postası Tanımla
+        {%- elif adim == 'kodlar' %}Kurtarma Kodlarınız
+        {%- elif adim == 'kurtarma_basla' %}Hesap Kurtarma
+        {%- elif adim == 'kurtarma_eposta' %}Yeni E-posta Adresi
+        {%- elif adim == 'kurtarma_bitti' %}Kurtarma Tamamlandı
+        {%- elif adim == 'onay' %}E-posta Değişikliği Onayı
+        {%- else %}{{ baslik }}{% endif -%}
+      </h1>
+      {% if hata %}<div class="alert bad" role="alert">{{ hata }}</div>{% endif %}
+      {% if bilgi %}<div class="alert ok" role="status">{{ bilgi }}</div>{% endif %}
+
+      {% if adim == 'kod' %}
+      <p class="gir-alt">
+        {% if maske %}<b class="mono">{{ maske }}</b> adresine 6 haneli bir doğrulama kodu gönderdik. Kod 5 dakika geçerlidir ve yalnızca bir kez kullanılabilir.
+        {% else %}Doğrulama kodu istemek için aşağıdaki düğmeyi kullanın.{% endif %}</p>
+      <form method="post" action="{{ eylem }}" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="islem" value="dogrula">
+        <div class="gir-alan"><label for="kod">Doğrulama kodu</label>
+          <div class="gir-girdi"><input id="kod" name="kod" class="kod-girdi" type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" required autofocus></div></div>
+        <button class="gir-btn" type="submit">Doğrula</button>
+      </form>
+      <form method="post" action="{{ tekrar }}" class="hesap-ikincil">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="islem" value="tekrar">
+        <button class="gir-btn ikincil" type="submit" id="tekrar-dugme" data-bekle="{{ bekle or 0 }}">Kodu yeniden gönder</button>
+      </form>
+      {% if kurulum %}
+      <form method="post" action="{{ eylem }}" class="hesap-ikincil"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="islem" value="geri">
+        <button class="gir-link" type="submit">E-posta adresini düzelt</button></form>
+      {% elif kurtarma %}
+      <p class="hesap-alt"><a class="gir-link" href="{{ url_for('hesap.kurtarma') }}">E-postama erişemiyorum</a> · <a class="gir-link" href="{{ url_for('login') }}">Girişe dön</a></p>
+      {% elif maske %}
+      <form method="post" action="{{ eylem }}" class="hesap-ikincil"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="islem" value="geri">
+        <button class="gir-link" type="submit">Yeni e-posta adresini düzelt</button></form>
+      {% endif %}
+
+      {% elif adim == 'kurulum' %}
+      <p class="gir-alt">Yönetici hesabını korumak için bir güvenlik e-postası tanımlayın. Bundan sonra her girişte bu adrese doğrulama kodu gönderilir.</p>
+      {% if not anahtar_var %}<div class="alert warn">Sunucuda <b>KURULUM_ANAHTARI</b> tanımlı değil. .env dosyasına ekleyip servisi yeniden başlatın ya da SSH kurulum komutunu kullanın (README).</div>{% endif %}
+      {% if not smtp %}<div class="alert warn">SMTP ayarları (.env) eksik; doğrulama e-postası gönderilemez.</div>{% endif %}
+      <form method="post" action="{{ eylem }}" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="islem" value="eposta">
+        <div class="gir-alan"><label for="eposta">Güvenlik e-postası</label>
+          <div class="gir-girdi"><input id="eposta" name="eposta" type="email" autocomplete="email" required autofocus></div></div>
+        <div class="gir-alan"><label for="anahtar">Kurulum anahtarı</label>
+          <div class="gir-girdi"><input id="anahtar" name="anahtar" type="password" autocomplete="off" required></div></div>
+        <button class="gir-btn" type="submit">Doğrulama kodu gönder</button>
+      </form>
+      <p class="hesap-alt"><a class="gir-link" href="{{ url_for('login') }}">Girişe dön</a></p>
+
+      {% elif adim == 'kodlar' %}
+      <p class="gir-alt">Güvenlik e-postanız doğrulandı. Aşağıdaki <b>10 tek kullanımlık kurtarma kodu</b> bu sayfada yalnızca <b>bir kez</b> gösterilir. E-postanıza erişemezseniz hesabı yalnızca bunlarla kurtarabilirsiniz; güvenli bir yerde saklayın.</p>
+      <ol class="kk-liste" id="kk-liste">{% for k in kodlar %}<li class="mono">{{ k }}</li>{% endfor %}</ol>
+      <div class="kk-eylem"><button class="gir-btn ikincil" type="button" id="kk-indir">İndir (.txt)</button><button class="gir-btn ikincil" type="button" id="kk-yazdir">Yazdır</button></div>
+      <label class="kk-onay"><input type="checkbox" id="kk-onay"> Kodları güvenli bir yere kaydettim</label>
+      <a class="gir-btn kk-devam" id="kk-devam" href="{{ url_for('uygulama') }}" aria-disabled="true">Panele git</a>
+
+      {% elif adim == 'kurtarma_basla' %}
+      <p class="gir-alt">Kayıtlı e-postanıza (<b class="mono">{{ eski }}</b>) erişemiyorsanız kurtarma kodlarınızdan <b>birini</b> ve yönetici parolanızı girin. Kurtarma kodu tek başına e-postayı değiştirmez; yeni adresi doğrulamanız gerekir.</p>
+      <form method="post" action="{{ eylem }}" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="islem" value="baslat">
+        <div class="gir-alan"><label for="kod">Kurtarma kodu</label>
+          <div class="gir-girdi"><input id="kod" name="kod" class="kod-girdi" type="text" maxlength="11" placeholder="XXXXX-XXXXX" autocomplete="off" spellcheck="false" required autofocus></div></div>
+        <div class="gir-alan gir-alan-sifre"><label for="sifre">Yönetici parolası</label>
+          <div class="gir-girdi"><input id="sifre" name="sifre" type="password" autocomplete="current-password" required>
+            <button class="gir-goster" id="goster" type="button" aria-label="Şifreyi göster">Göster</button></div></div>
+        <button class="gir-btn" type="submit">Kurtarmayı başlat</button>
+      </form>
+      <p class="hesap-alt"><a class="gir-link" href="{{ url_for('login') }}">Girişe dön</a></p>
+
+      {% elif adim == 'kurtarma_eposta' %}
+      <p class="gir-alt">Kurtarma kodunuz ve parolanız doğrulandı. Yeni güvenlik e-postası adresinizi girin; adrese bir doğrulama kodu göndereceğiz. Doğrulanmadan eski adres değişmez.</p>
+      <form method="post" action="{{ eylem }}" autocomplete="off">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="islem" value="eposta">
+        <div class="gir-alan"><label for="eposta">Yeni e-posta adresi</label>
+          <div class="gir-girdi"><input id="eposta" name="eposta" type="email" autocomplete="email" required autofocus></div></div>
+        <button class="gir-btn" type="submit">Doğrulama kodu gönder</button>
+      </form>
+
+      {% elif adim == 'kurtarma_bitti' %}
+      <div class="alert ok">Güvenlik e-postası <b class="mono">{{ maske }}</b> olarak değiştirildi. Tüm eski oturumlar kapatıldı.</div>
+      <p class="gir-alt">Yönetici kullanıcı adı ve parolanızla yeniden giriş yapın; doğrulama kodu yeni adresinize gelecek. Kullandığınız kurtarma kodu artık geçersiz; panelden yeni kodlar üretmenizi öneririz.</p>
+      <a class="gir-btn kk-devam" href="{{ url_for('login') }}">Girişe git</a>
+
+      {% elif adim == 'onay' %}
+      <p class="gir-alt"><b class="mono">{{ maske }}</b> adresine kayıtlı Arslan Web yönetici hesabının güvenlik e-postasını değiştirmek için talep oluşturuldu. Bu işlemi siz mi başlattınız?</p>
+      <form method="post" action="{{ eylem }}" class="kk-eylem">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="gir-btn onay-evet{% if karar == 'reddet' %} ikincil{% endif %}" type="submit" name="karar" value="onayla">Evet, ben başlattım</button>
+        <button class="gir-btn onay-hayir{% if karar != 'reddet' %} ikincil{% endif %}" type="submit" name="karar" value="reddet">Hayır, talebi reddet</button>
+      </form>
+      <p class="hesap-alt">Bağlantı 10 dakika geçerlidir ve yalnızca bir kez kullanılabilir.</p>
+
+      {% else %}
+      <div class="alert {{ durum or 'ok' }}">{{ metin }}</div>
+      <a class="gir-btn kk-devam" href="{{ url_for('login') }}">Girişe git</a>
+      {% endif %}
+    </div>
+    <footer class="gir-alt-bilgi"><span>Her güvenlik işlemi kaydedilir</span><span>Bulut Bilişim Operatörlüğü</span></footer>
+  </section>
+</main>
+<script src="{{ url_for('static', filename='giris.js') }}"></script>
+<script src="{{ url_for('static', filename='hesap.js') }}"></script>
+</body>
+</html>
